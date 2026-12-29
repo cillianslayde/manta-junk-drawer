@@ -24,28 +24,35 @@
           <span class="brand-name">Manta</span>
           <span class="brand-tag">Junk Drawer</span>
         </div>
-        <div class="search-wrap">
+        <div class="search-wrap desktop-only">
           <input id="searchInput" class="search-input" type="search" placeholder="Search notes, lists, boards...">
           <span class="search-kbd">Ctrl+K</span>
         </div>
       </div>
       <div class="topbar-right">
+        <button class="btn btn-icon mobile-only" id="mobileSearchToggle" title="Search">⌕</button>
         <button class="btn primary" data-create="note">+ Note</button>
-        <button class="btn" data-create="list">+ List</button>
-        <button class="btn" data-create="board">+ Board</button>
-        <button class="btn btn-icon" id="toggleInspectorBtn" title="Toggle Inspector">◧</button>
+        <button class="btn desktop-only" data-create="list">+ List</button>
+        <button class="btn desktop-only" data-create="board">+ Board</button>
+        <button class="btn btn-icon desktop-only" id="toggleInspectorBtn" title="Toggle Inspector">◧</button>
       </div>
     </header>
 
+    <div id="mobileSearchDrawer" class="mobile-search-drawer">
+      <input id="mobileSearchInput" class="search-input" type="search" placeholder="Search notes, lists, boards...">
+    </div>
+
     <div id="installBanner" class="install-banner">
-      <span>Install Manta Junk Drawer to your home screen for offline use.</span>
+      <span>Install to home screen for offline use.</span>
       <div style="display:flex;gap:6px;">
         <button class="btn primary" id="installBtn">Install</button>
-        <button class="btn" id="installDismiss">Dismiss</button>
+        <button class="btn" id="installDismiss">Hide</button>
       </div>
     </div>
 
     <div id="workspaceGrid" class="workspace-grid">
+      <div id="backdrop" class="backdrop"></div>
+
       <aside id="rail" class="rail">
         <div class="rail-section">
           <div class="rail-label">Views</div>
@@ -63,6 +70,8 @@
         </div>
         <div class="rail-section">
           <div class="rail-label">Create</div>
+          <button class="nav-item" data-create="list"><span>+ Checklist</span></button>
+          <button class="nav-item" data-create="board"><span>+ Whiteboard</span></button>
           <button class="nav-item" data-create="audio"><span>+ Audio Clip</span></button>
           <button class="nav-item" data-create="video"><span>+ Video Clip</span></button>
           <button class="nav-item" data-create="image"><span>+ Image</span></button>
@@ -89,9 +98,9 @@
           </div>
           <div class="toolbar-group">
             <select id="sortSelect" class="select-sm">
-              <option value="updated">Sort: Updated</option>
-              <option value="created">Sort: Created</option>
-              <option value="title">Sort: Title</option>
+              <option value="updated">Updated</option>
+              <option value="created">Created</option>
+              <option value="title">Title</option>
             </select>
           </div>
         </div>
@@ -101,6 +110,7 @@
       <aside id="inspector" class="inspector">
         <div class="inspector-head">
           <span class="rail-label" style="margin:0;">Inspector</span>
+          <button class="btn btn-icon mobile-only" id="closeInspectorBtn" title="Close">✕</button>
         </div>
         <div id="inspectorBody" class="inspector-body"></div>
       </aside>
@@ -109,26 +119,26 @@
     <nav class="mobile-nav">
       <button class="mobile-nav-btn active" data-mnav="items">Items</button>
       <button class="mobile-nav-btn" data-mnav="rail">Filters</button>
-      <button class="mobile-nav-btn" data-mnav="inspector">Inspector</button>
+      <button class="mobile-nav-btn" data-mnav="inspector">Editor</button>
     </nav>
   </div>
 
   <div id="wbOverlay" class="wb-overlay">
     <div class="wb-bar">
-      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-        <input id="wbTitle" class="input" style="width:180px;height:28px;" placeholder="Board title">
+      <div class="wb-row">
+        <input id="wbTitle" class="input" style="min-width:120px;flex:1;height:30px;" placeholder="Board title">
+        <button class="btn primary" id="wbSave">Save</button>
+        <button class="btn" id="wbCancel">Close</button>
+      </div>
+      <div class="wb-row" style="justify-content:flex-start;">
         <button class="btn" id="wbPen">Pen</button>
         <button class="btn" id="wbLine">Line</button>
         <button class="btn" id="wbEraser">Eraser</button>
-        <input id="wbColor" type="color" value="#e6e6ea" style="width:28px;height:28px;border:none;background:none;">
-        <input id="wbSize" type="range" min="1" max="16" value="2" style="width:64px;">
+        <input id="wbColor" type="color" value="#e6e6ea" style="width:28px;height:28px;border:none;background:none;flex-shrink:0;">
+        <input id="wbSize" type="range" min="1" max="16" value="2" style="width:58px;flex-shrink:0;">
         <button class="btn" id="wbGrid">Grid</button>
         <button class="btn" id="wbUndo">Undo</button>
         <button class="btn danger" id="wbClear">Clear</button>
-      </div>
-      <div style="display:flex;gap:6px;">
-        <button class="btn" id="wbCancel">Cancel</button>
-        <button class="btn primary" id="wbSave">Save Board</button>
       </div>
     </div>
     <div class="wb-stage"><canvas id="wbCanvas"></canvas></div>

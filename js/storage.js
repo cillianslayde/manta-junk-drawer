@@ -1,5 +1,5 @@
 const Storage = (() => {
-  const KEY = 'manta_junk_drawer_gh_v1';
+  const KEY = 'manta_junk_drawer_v3';
 
   function uid() {
     return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7);
@@ -36,8 +36,8 @@ const Storage = (() => {
       {
         id: uid(),
         type: 'note',
-        title: 'GitHub Pages + Mobile Install',
-        content: 'Push this repo to GitHub Pages, open on your phone, and Add to Home Screen for standalone offline use.',
+        title: 'Mobile Layout v3',
+        content: 'Search toggles cleanly on phones, cards sit in a 2-column grid, and tapping an item opens the full-height editor.',
         pinned: true,
         ts: now - 3600000,
         upd: now - 3600000
@@ -45,10 +45,10 @@ const Storage = (() => {
       {
         id: uid(),
         type: 'list',
-        title: 'Quick Checklist',
+        title: 'Phone Install Check',
         items: [
-          { id: uid(), text: 'Enable GitHub Actions Pages workflow', done: true },
-          { id: uid(), text: 'Export JSON backup before major edits', done: false }
+          { id: uid(), text: 'Add to Home Screen from browser menu', done: true },
+          { id: uid(), text: 'Test offline reload with airplane mode', done: false }
         ],
         pinned: false,
         ts: now - 1800000,

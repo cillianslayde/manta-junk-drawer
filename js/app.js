@@ -9,6 +9,7 @@
   let deferredInstallPrompt = null;
 
   const $ = (id) => document.getElementById(id);
+  const isMobile = () => window.innerWidth <= 768;
 
   function toast(msg) {
     const el = $('toast');
@@ -35,6 +36,26 @@
     const pct = Math.min(100, Math.round((bytes / max) * 100));
     $('meterFill').style.width = pct + '%';
     $('meterText').textContent = `${(bytes / 1024).toFixed(1)} KB local (${pct}%)`;
+  }
+
+  function closeDrawers() {
+    $('rail').classList.remove('open');
+    $('inspector').classList.remove('open');
+    $('backdrop').classList.remove('show');
+  }
+
+  function openInspectorMobile() {
+    if (!isMobile()) return;
+    $('rail').classList.remove('open');
+    $('inspector').classList.add('open');
+    $('backdrop').classList.add('show');
+  }
+
+  function syncSearchInputs(val) {
+    searchQuery = val;
+    if ($('searchInput').value !== val) $('searchInput').value = val;
+    if ($('mobileSearchInput').value !== val) $('mobileSearchInput').value = val;
+    renderItems();
   }
 
   function filteredItems() {
@@ -125,7 +146,7 @@
         selectedId = el.dataset.id;
         renderItems();
         renderInspector();
-        if (window.innerWidth <= 900) $('inspector').classList.add('open');
+        openInspectorMobile();
       });
     });
 
@@ -227,7 +248,7 @@
       </div>
       ${extra}
       <div style="display:flex;gap:6px;margin-top:auto;">
-        <button class="btn primary" id="saveItemBtn">Save Changes</button>
+        <button class="btn primary" id="saveItemBtn" style="flex:1;">Save</button>
         <button class="btn danger" id="deleteItemBtn">Delete</button>
       </div>
     `;
@@ -290,6 +311,7 @@
       persist();
       renderCounts();
       renderItems();
+      closeDrawers();
       toast('Saved');
     });
 
@@ -300,6 +322,7 @@
       renderCounts();
       renderItems();
       renderInspector();
+      closeDrawers();
       toast('Deleted');
     });
   }
@@ -322,6 +345,7 @@
       persist();
       renderCounts();
       renderItems();
+      closeDrawers();
       Whiteboard.open(item, $('wbTitle'));
       return;
     }
@@ -331,7 +355,7 @@
     renderCounts();
     renderItems();
     renderInspector();
-    if (window.innerWidth <= 900) $('inspector').classList.add('open');
+    openInspectorMobile();
   }
 
   function openModal(title, bodyHtml, onConfirm) {
@@ -344,7 +368,6 @@
     };
   }
 
-  // PWA install prompt
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     deferredInstallPrompt = e;
@@ -358,16 +381,26 @@
     deferredInstallPrompt = null;
     $('installBanner').classList.remove('show');
   });
-
   $('installDismiss').addEventListener('click', () => $('installBanner').classList.remove('show'));
 
-  // Events
+  $('mobileSearchToggle').addEventListener('click', () => {
+    const d = $('mobileSearchDrawer');
+    d.classList.toggle('open');
+    if (d.classList.contains('open')) $('mobileSearchInput').focus();
+  });
+
+  $('searchInput').addEventListener('input', (e) => syncSearchInputs(e.target.value));
+  $('mobileSearchInput').addEventListener('input', (e) => syncSearchInputs(e.target.value));
+
+  $('backdrop').addEventListener('click', closeDrawers);
+  $('closeInspectorBtn').addEventListener('click', closeDrawers);
+
   document.querySelectorAll('[data-filter]').forEach((btn) => {
     btn.addEventListener('click', () => {
       filter = btn.dataset.filter;
       document.querySelectorAll('[data-filter]').forEach((b) => b.classList.toggle('active', b.dataset.filter === filter));
       renderItems();
-      $('rail').classList.remove('open');
+      closeDrawers();
     });
   });
 
@@ -384,22 +417,43 @@
   });
 
   $('sortSelect').addEventListener('change', (e) => { sortMode = e.target.value; renderItems(); });
-  $('searchInput').addEventListener('input', (e) => { searchQuery = e.target.value; renderItems(); });
 
   window.addEventListener('keydown', (e) => {
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
       e.preventDefault();
-      $('searchInput').focus();
+      if (isMobile()) {
+        $('mobileSearchDrawer').classList.add('open');
+        $('mobileSearchInput').focus();
+      } else {
+        $('searchInput').focus();
+      }
     }
   });
 
   $('toggleRailBtn').addEventListener('click', () => {
-    if (window.innerWidth <= 900) $('rail').classList.toggle('open');
-    else $('workspaceGrid').classList.toggle('rail-collapsed');
+    if (isMobile()) {
+      const next = !$('rail').classList.contains('open');
+      closeDrawers();
+      if (next) {
+        $('rail').classList.add('open');
+        $('backdrop').classList.add('show');
+      }
+    } else {
+      $('workspaceGrid').classList.toggle('rail-collapsed');
+    }
   });
+
   $('toggleInspectorBtn').addEventListener('click', () => {
-    if (window.innerWidth <= 900) $('inspector').classList.toggle('open');
-    else $('workspaceGrid').classList.toggle('inspector-collapsed');
+    if (isMobile()) {
+      const next = !$('inspector').classList.contains('open');
+      closeDrawers();
+      if (next) {
+        $('inspector').classList.add('open');
+        $('backdrop').classList.add('show');
+      }
+    } else {
+      $('workspaceGrid').classList.toggle('inspector-collapsed');
+    }
   });
 
   $('exportBtn').addEventListener('click', () => {
@@ -484,8 +538,14 @@
   document.querySelectorAll('.mobile-nav-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       const target = btn.dataset.mnav;
-      $('rail').classList.toggle('open', target === 'rail');
-      $('inspector').classList.toggle('open', target === 'inspector');
+      closeDrawers();
+      if (target === 'rail') {
+        $('rail').classList.add('open');
+        $('backdrop').classList.add('show');
+      } else if (target === 'inspector') {
+        $('inspector').classList.add('open');
+        $('backdrop').classList.add('show');
+      }
       document.querySelectorAll('.mobile-nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.mnav === target));
     });
   });

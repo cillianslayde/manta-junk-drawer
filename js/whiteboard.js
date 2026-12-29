@@ -11,6 +11,7 @@ const Whiteboard = (() => {
 
     canvas.addEventListener('pointerdown', (e) => {
       drawing = true;
+      canvas.setPointerCapture?.(e.pointerId);
       const p = pos(e);
       startX = lastX = p.x;
       startY = lastY = p.y;
@@ -58,8 +59,8 @@ const Whiteboard = (() => {
   function pos(e) {
     const r = canvas.getBoundingClientRect();
     return {
-      x: ((e.clientX - r.left) / r.width) * canvas.width,
-      y: ((e.clientY - r.top) / r.height) * canvas.height
+      x: ((e.clientX - r.left) / Math.max(1, r.width)) * canvas.width,
+      y: ((e.clientY - r.top) / Math.max(1, r.height)) * canvas.height
     };
   }
 
@@ -94,13 +95,13 @@ const Whiteboard = (() => {
     overlay.classList.add('open');
     requestAnimationFrame(() => {
       const stage = canvas.parentElement;
-      canvas.width = stage.clientWidth;
-      canvas.height = stage.clientHeight;
+      canvas.width = Math.max(1, stage.clientWidth);
+      canvas.height = Math.max(1, stage.clientHeight);
       ctx.fillStyle = '#111113';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       if (item?.canvasData) {
         const img = new Image();
-        img.onload = () => ctx.drawImage(img, 0, 0);
+        img.onload = () => ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
         img.src = item.canvasData;
       }
     });

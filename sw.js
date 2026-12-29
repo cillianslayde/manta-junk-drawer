@@ -1,4 +1,4 @@
-const CACHE_NAME = 'manta-junk-drawer-gh-v2';
+const CACHE_NAME = 'manta-junk-drawer-v3';
 const CORE_ASSETS = [
   './',
   './index.html',
