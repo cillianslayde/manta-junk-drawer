@@ -1,0 +1,141 @@
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+button, input, textarea, select { font-family: inherit; color: inherit; }
+
+.app-shell {
+  display: grid;
+  grid-template-rows: calc(var(--topbar-h) + var(--safe-top)) 1fr;
+  height: 100dvh;
+  width: 100vw;
+  overflow: hidden;
+}
+
+.topbar {
+  padding-top: var(--safe-top);
+  height: calc(var(--topbar-h) + var(--safe-top));
+  background: var(--bg-rail);
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-left: 8px;
+  padding-right: 8px;
+  gap: 8px;
+  z-index: 20;
+}
+
+.topbar-left, .topbar-right { display: flex; align-items: center; gap: 6px; }
+
+.brand { display: flex; align-items: baseline; gap: 6px; padding: 0 6px; user-select: none; }
+.brand-name { font-weight: 600; font-size: 13px; letter-spacing: 0.02em; }
+.brand-tag {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.search-wrap { position: relative; display: flex; align-items: center; width: 250px; }
+.search-input {
+  width: 100%;
+  height: 28px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xs);
+  padding: 0 54px 0 8px;
+  font-size: 12px;
+  outline: none;
+}
+.search-input:focus { border-color: var(--accent); }
+.search-kbd {
+  position: absolute;
+  right: 6px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.workspace-grid {
+  display: grid;
+  grid-template-columns: var(--rail-w) 1fr var(--inspector-w);
+  height: 100%;
+  overflow: hidden;
+  position: relative;
+}
+.workspace-grid.rail-collapsed { grid-template-columns: 0 1fr var(--inspector-w); }
+.workspace-grid.inspector-collapsed { grid-template-columns: var(--rail-w) 1fr 0; }
+.workspace-grid.rail-collapsed.inspector-collapsed { grid-template-columns: 0 1fr 0; }
+
+.rail { background: var(--bg-rail); border-right: 1px solid var(--border-subtle); display: flex; flex-direction: column; overflow: hidden; }
+.center-pane { background: var(--bg-canvas); display: flex; flex-direction: column; min-width: 0; overflow: hidden; }
+
+.toolbar {
+  height: 36px;
+  padding: 0 10px;
+  background: var(--bg-panel);
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.toolbar-group { display: flex; align-items: center; gap: 6px; }
+.items-scroll { flex: 1; overflow-y: auto; padding: 10px; }
+
+.inspector { background: var(--bg-panel); border-left: 1px solid var(--border-subtle); display: flex; flex-direction: column; overflow: hidden; }
+.mobile-nav { display: none; }
+
+@media (max-width: 900px) {
+  .brand-tag, .search-kbd { display: none; }
+  .search-wrap { width: 132px; }
+  .workspace-grid,
+  .workspace-grid.rail-collapsed,
+  .workspace-grid.inspector-collapsed { grid-template-columns: 1fr; }
+  .rail {
+    position: fixed;
+    top: calc(var(--topbar-h) + var(--safe-top));
+    left: 0;
+    bottom: calc(48px + var(--safe-bottom));
+    width: var(--rail-w);
+    z-index: 40;
+    transform: translateX(-100%);
+    transition: transform 0.16s ease;
+  }
+  .rail.open { transform: translateX(0); }
+  .inspector {
+    position: fixed;
+    top: calc(var(--topbar-h) + var(--safe-top));
+    right: 0;
+    bottom: calc(48px + var(--safe-bottom));
+    width: min(100vw, 420px);
+    z-index: 45;
+    transform: translateX(100%);
+    transition: transform 0.16s ease;
+  }
+  .inspector.open { transform: translateX(0); }
+  .mobile-nav {
+    display: flex;
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    height: calc(48px + var(--safe-bottom));
+    padding-bottom: var(--safe-bottom);
+    background: var(--bg-rail);
+    border-top: 1px solid var(--border-subtle);
+    z-index: 30;
+  }
+  .items-scroll { padding-bottom: 68px; }
+}

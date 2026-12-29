@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#161619">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Manta — Junk Drawer</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
+  <link rel="apple-touch-icon" href="./assets/icon-maskable.svg">
+  <link rel="stylesheet" href="./css/tokens.css">
+  <link rel="stylesheet" href="./css/layout.css">
+  <link rel="stylesheet" href="./css/components.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="btn btn-icon" id="toggleRailBtn" title="Toggle Navigation Rail">≡</button>
+        <div class="brand">
+          <span class="brand-name">Manta</span>
+          <span class="brand-tag">Junk Drawer</span>
+        </div>
+        <div class="search-wrap">
+          <input id="searchInput" class="search-input" type="search" placeholder="Search notes, lists, boards...">
+          <span class="search-kbd">Ctrl+K</span>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <button class="btn primary" data-create="note">+ Note</button>
+        <button class="btn" data-create="list">+ List</button>
+        <button class="btn" data-create="board">+ Board</button>
+        <button class="btn btn-icon" id="toggleInspectorBtn" title="Toggle Inspector">◧</button>
+      </div>
+    </header>
+
+    <div id="installBanner" class="install-banner">
+      <span>Install Manta Junk Drawer to your home screen for offline use.</span>
+      <div style="display:flex;gap:6px;">
+        <button class="btn primary" id="installBtn">Install</button>
+        <button class="btn" id="installDismiss">Dismiss</button>
+      </div>
+    </div>
+
+    <div id="workspaceGrid" class="workspace-grid">
+      <aside id="rail" class="rail">
+        <div class="rail-section">
+          <div class="rail-label">Views</div>
+          <button class="nav-item active" data-filter="all"><span>All Items</span><span class="nav-count" data-count="all">0</span></button>
+          <button class="nav-item" data-filter="pinned"><span>Pinned</span><span class="nav-count" data-count="pinned">0</span></button>
+        </div>
+        <div class="rail-section">
+          <div class="rail-label">Types</div>
+          <button class="nav-item" data-filter="note"><span>Notes</span><span class="nav-count" data-count="note">0</span></button>
+          <button class="nav-item" data-filter="list"><span>Checklists</span><span class="nav-count" data-count="list">0</span></button>
+          <button class="nav-item" data-filter="audio"><span>Audio</span><span class="nav-count" data-count="audio">0</span></button>
+          <button class="nav-item" data-filter="video"><span>Video</span><span class="nav-count" data-count="video">0</span></button>
+          <button class="nav-item" data-filter="image"><span>Images</span><span class="nav-count" data-count="image">0</span></button>
+          <button class="nav-item" data-filter="board"><span>Whiteboards</span><span class="nav-count" data-count="board">0</span></button>
+        </div>
+        <div class="rail-section">
+          <div class="rail-label">Create</div>
+          <button class="nav-item" data-create="audio"><span>+ Audio Clip</span></button>
+          <button class="nav-item" data-create="video"><span>+ Video Clip</span></button>
+          <button class="nav-item" data-create="image"><span>+ Image</span></button>
+        </div>
+        <div class="rail-footer">
+          <div style="display:flex;gap:6px;">
+            <button class="btn" id="exportBtn" style="flex:1;">Export JSON</button>
+            <label class="btn" style="flex:1;justify-content:center;">Import<input id="importInput" type="file" accept=".json" hidden></label>
+          </div>
+          <button class="btn danger" id="clearAllBtn">Clear Local Data</button>
+          <div class="meter-bar"><div id="meterFill" class="meter-fill"></div></div>
+          <div id="meterText" class="meter-text">0 KB local</div>
+        </div>
+      </aside>
+
+      <main class="center-pane">
+        <div class="toolbar">
+          <div class="toolbar-group">
+            <div class="seg-group">
+              <button class="seg-btn active" data-view="grid">Grid</button>
+              <button class="seg-btn" data-view="list">List</button>
+              <button class="seg-btn" data-view="compact">Compact</button>
+            </div>
+          </div>
+          <div class="toolbar-group">
+            <select id="sortSelect" class="select-sm">
+              <option value="updated">Sort: Updated</option>
+              <option value="created">Sort: Created</option>
+              <option value="title">Sort: Title</option>
+            </select>
+          </div>
+        </div>
+        <div id="itemsContainer" class="items-scroll grid-view"></div>
+      </main>
+
+      <aside id="inspector" class="inspector">
+        <div class="inspector-head">
+          <span class="rail-label" style="margin:0;">Inspector</span>
+        </div>
+        <div id="inspectorBody" class="inspector-body"></div>
+      </aside>
+    </div>
+
+    <nav class="mobile-nav">
+      <button class="mobile-nav-btn active" data-mnav="items">Items</button>
+      <button class="mobile-nav-btn" data-mnav="rail">Filters</button>
+      <button class="mobile-nav-btn" data-mnav="inspector">Inspector</button>
+    </nav>
+  </div>
+
+  <div id="wbOverlay" class="wb-overlay">
+    <div class="wb-bar">
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+        <input id="wbTitle" class="input" style="width:180px;height:28px;" placeholder="Board title">
+        <button class="btn" id="wbPen">Pen</button>
+        <button class="btn" id="wbLine">Line</button>
+        <button class="btn" id="wbEraser">Eraser</button>
+        <input id="wbColor" type="color" value="#e6e6ea" style="width:28px;height:28px;border:none;background:none;">
+        <input id="wbSize" type="range" min="1" max="16" value="2" style="width:64px;">
+        <button class="btn" id="wbGrid">Grid</button>
+        <button class="btn" id="wbUndo">Undo</button>
+        <button class="btn danger" id="wbClear">Clear</button>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn" id="wbCancel">Cancel</button>
+        <button class="btn primary" id="wbSave">Save Board</button>
+      </div>
+    </div>
+    <div class="wb-stage"><canvas id="wbCanvas"></canvas></div>
+  </div>
+
+  <div id="modalBackdrop" class="modal-backdrop">
+    <div class="modal-card">
+      <div id="modalTitle" style="font-weight:600;"></div>
+      <div id="modalBody"></div>
+      <div style="display:flex;justify-content:flex-end;gap:6px;">
+        <button class="btn" id="modalCancel">Cancel</button>
+        <button class="btn danger" id="modalConfirm">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="./manta-integration/manta-panel.js"></script>
+  <script src="./js/storage.js"></script>
+  <script src="./js/whiteboard.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
